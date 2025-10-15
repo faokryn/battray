@@ -247,10 +247,24 @@ def linux_upower():
         return False
 
     bus = dbus.SystemBus()
-    upower = bus.get_object('org.freedesktop.UPower', '/org/freedesktop/UPower/devices/battery_BAT0')
-    #upower = bus.get_object('org.freedesktop.UPower', '/org/freedesktop/UPower/devices/battery_BAT1')
-    iface = dbus.Interface(upower, 'org.freedesktop.DBus.Properties')
-    info = iface.GetAll('org.freedesktop.UPower.Device')
+    # Some systems have BAT1 but not BAT0, so use the first one we encounter.
+    for i in range(0, 4):
+        # if using the /sys path is unreliable, our best bet is to try to get the info for each until one works.
+        try:
+            upower = bus.get_object('org.freedesktop.UPower', '/org/freedesktop/UPower/devices/battery_BAT{}'.format(i))
+            iface = dbus.Interface(upower, 'org.freedesktop.DBus.Properties')
+            info = iface.GetAll('org.freedesktop.UPower.Device')
+
+            # if trying to get info didn't throw an exception, break from the loop
+            break
+        except dbus.exceptions.DBusException:
+            # hit exception, reset info and continue loop
+            info = None
+            continue
+
+    if info == None:
+        print('battray: could not get a battery device via UPower!', file=sys.stderr)
+        return False
 
     percent = float(info['Percentage'])
     state = int(info['State'])
