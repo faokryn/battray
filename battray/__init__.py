@@ -105,7 +105,7 @@ class Battray(object):
 
         self.icon = Gtk.StatusIcon()
         self.icon.set_name('Battray')
-        
+
         self.menu = Gtk.Menu()
         refresh = Gtk.MenuItem.new_with_label('Refresh')
         refresh.connect('activate', self.cb_update)
@@ -230,7 +230,7 @@ class Battray(object):
             iconpath = iconf
         else:
             iconpath = '{}/{}'.format(self.datadir, iconf)
-        if '.' not in iconpath: iconpath += '.png'
+        if '.' not in os.path.basename(iconpath): iconpath += '.png'
         logging.info("setting icon to `{}'".format(iconpath))
 
         if color is None:
